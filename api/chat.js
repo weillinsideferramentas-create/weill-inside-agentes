@@ -1,5 +1,4 @@
 export default async function handler(req, res) {
-  // Apenas POST
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
@@ -19,17 +18,23 @@ export default async function handler(req, res) {
         'anthropic-version': '2023-06-01',
       },
       body: JSON.stringify({
-        model: 'claude-sonnet-4-20250514',
-        max_tokens: 1000,
+        model: 'claude-opus-4-5',
+        max_tokens: 1024,
         system,
         messages,
       }),
     });
 
     const data = await response.json();
+
+    if (!response.ok) {
+      console.error('Anthropic API error:', JSON.stringify(data));
+      return res.status(200).json({ error: data.error?.message || 'Erro da API' });
+    }
+
     return res.status(200).json(data);
   } catch (error) {
-    console.error('Anthropic API error:', error);
+    console.error('Handler error:', error);
     return res.status(500).json({ error: 'Erro ao conectar com a IA. Tente novamente.' });
   }
 }
